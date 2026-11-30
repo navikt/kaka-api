@@ -6,6 +6,7 @@ import no.nav.klage.kaka.domain.Saksdata
 import no.nav.klage.kaka.domain.kvalitetsvurdering.v1.KvalitetsvurderingV1
 import no.nav.klage.kaka.domain.kvalitetsvurdering.v2.KvalitetsvurderingV2
 import no.nav.klage.kaka.domain.kvalitetsvurdering.v3.KvalitetsvurderingV3
+import no.nav.klage.kaka.services.KvalitetsvurderingV3Service
 import no.nav.klage.kaka.services.SaksdataService
 import no.nav.klage.kodeverk.Source
 import no.nav.klage.kodeverk.hjemmel.Registreringshjemmel
@@ -180,7 +181,10 @@ class SaksdataResetIntegrationTest : PostgresIntegrationTestBase() {
         }
     }
 
-    private fun saksdataService() =
+    private fun saksdataService(
+        sakstype2027Date: LocalDate = LocalDate.now(),
+        kvalitetsvurderingV3Service: KvalitetsvurderingV3Service = mockk(),
+    ): SaksdataService =
         SaksdataService(
             saksdataRepository = saksdataRepository,
             kvalitetsvurderingV1Repository = kvalitetsvurderingV1Repository,
@@ -188,11 +192,12 @@ class SaksdataResetIntegrationTest : PostgresIntegrationTestBase() {
             kvalitetsvurderingV3Repository = kvalitetsvurderingV3Repository,
             kvalitetsvurderingV1Service = mockk(),
             kvalitetsvurderingV2Service = mockk(),
-            kvalitetsvurderingV3Service = mockk(),
+            kvalitetsvurderingV3Service = kvalitetsvurderingV3Service,
             tokenUtil = mockk(),
             rolleMapper = mockk(),
             kakaVersion2Date = LocalDate.now().minusYears(1),
             kakaVersion3Date = LocalDate.now(),
+            sakstype2027Date = sakstype2027Date,
             klageLookupClient = mockk(),
             saksbehandlerService = mockk(),
         )

@@ -7,6 +7,7 @@ import no.nav.klage.kaka.domain.kvalitetsvurdering.v1.KvalitetsvurderingV1
 import no.nav.klage.kaka.domain.kvalitetsvurdering.v2.KvalitetsvurderingV2
 import no.nav.klage.kaka.domain.kvalitetsvurdering.v3.KvalitetsvurderingV3
 import no.nav.klage.kaka.domain.noKvalitetsvurderingNeeded
+import no.nav.klage.kaka.exceptions.InvalidProperty
 import no.nav.klage.kaka.exceptions.SaksdataFinalizedException
 import no.nav.klage.kaka.exceptions.SaksdataNotFoundException
 import no.nav.klage.kaka.exceptions.SectionedValidationErrorWithDetailsException
@@ -50,6 +51,8 @@ class SaksdataService(
     private val kakaVersion2Date: LocalDate,
     @Value("#{T(java.time.LocalDate).parse('\${KAKA_VERSION_3_DATE}')}")
     private val kakaVersion3Date: LocalDate,
+    @Value("#{T(java.time.LocalDate).parse('\${SAKSTYPE_2027_DATE}')}")
+    private val sakstype2027Date: LocalDate,
     private val klageLookupClient: KlageLookupClient,
     private val saksbehandlerService: SaksbehandlerService,
 ) {
@@ -144,12 +147,22 @@ class SaksdataService(
     ): Saksdata {
         val existingSaksdata = saksdataRepository.findOneByKvalitetsvurderingReferenceId(kvalitetsvurderingId)
 
+        val skipKvalitetsvurderingFrom2027 =
+            version == 3 &&
+                LocalDate.now() >= sakstype2027Date &&
+                sakstype in
+                listOf(
+                    Type.ANKE_FOER_2027,
+                )
+
         if (sakstype in
             listOf(
                 Type.BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET,
                 Type.OMGJOERINGSKRAV,
                 Type.BEGJAERING_OM_GJENOPPTAK_FOER_2027,
-            ) || utfall in noKvalitetsvurderingNeeded
+                Type.ANKE_ETTER_2027,
+                Type.BEGJAERING_OM_GJENOPPTAK_ETTER_2027,
+            ) || skipKvalitetsvurderingFrom2027 || utfall in noKvalitetsvurderingNeeded
         ) {
             when (version) {
                 1 -> kvalitetsvurderingV1Repository.save(KvalitetsvurderingV1(id = kvalitetsvurderingId))
@@ -224,6 +237,24 @@ class SaksdataService(
         innloggetSaksbehandler: String,
     ): Saksdata {
         val saksdata = getSaksdataAndVerifyAccessForEdit(saksdataId, innloggetSaksbehandler)
+        if (LocalDate.now() >= sakstype2027Date && sakstype != Type.KLAGE) {
+            throw SectionedValidationErrorWithDetailsException(
+                title = "Validation error",
+                sections =
+                    listOf(
+                        ValidationSection(
+                            section = "saksdata",
+                            properties =
+                                listOf(
+                                    InvalidProperty(
+                                        field = "sakstype",
+                                        reason = "Bare klage er tillatt som sakstype.",
+                                    ),
+                                ),
+                        ),
+                    ),
+            )
+        }
         saksdata.sakstype = sakstype
         saksdata.modified = now()
         return saksdata
