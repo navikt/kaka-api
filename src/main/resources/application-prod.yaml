@@ -8,6 +8,8 @@ KAKA_VERSION_2_DATE: 2023-01-01
 
 KAKA_VERSION_3_DATE: 2026-01-01
 
+SAKSTYPE_2027_DATE: 2027-01-01
+
 springdoc:
   api-docs:
     enabled: false

@@ -2,6 +2,8 @@ KAKA_VERSION_2_DATE: 2022-12-20
 
 KAKA_VERSION_3_DATE: 2025-11-11
 
+SAKSTYPE_2027_DATE: 2026-12-03
+
 spring:
   datasource:
     hikari:
