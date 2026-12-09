@@ -619,18 +619,23 @@ class SaksdataService(
         saksbehandlerIdent: String,
         fullfoert: Boolean,
         daysSince: Int?,
-    ): List<Saksdata> =
-        if (fullfoert) {
-            val dateFrom = LocalDate.now().atStartOfDay().minusDays(daysSince?.toLong() ?: 7)
-            saksdataRepository.findByUtfoerendeSaksbehandlerAndAvsluttetAvSaksbehandlerGreaterThanEqualOrderByModified(
-                saksbehandlerIdent = saksbehandlerIdent,
-                fromDate = dateFrom,
-            )
-        } else {
-            saksdataRepository.findByUtfoerendeSaksbehandlerAndAvsluttetAvSaksbehandlerIsNullOrderByCreated(
-                saksbehandlerIdent,
-            )
-        }
+    ): List<Saksdata> {
+        val today = LocalDate.now()
+        val results =
+            if (fullfoert) {
+                val dateFrom = today.atStartOfDay().minusDays(daysSince?.toLong() ?: 7)
+                saksdataRepository.findByUtfoerendeSaksbehandlerAndAvsluttetAvSaksbehandlerGreaterThanEqualOrderByModified(
+                    saksbehandlerIdent = saksbehandlerIdent,
+                    fromDate = dateFrom,
+                )
+            } else {
+                saksdataRepository.findByUtfoerendeSaksbehandlerAndAvsluttetAvSaksbehandlerIsNullOrderByCreated(
+                    saksbehandlerIdent,
+                )
+            }
+
+        return if (today >= sakstype2027Date) results.filter { it.sakstype == Type.KLAGE } else results
+    }
 
     fun searchAsVedtaksinstanslederV1(
         saksbehandlerIdent: String,

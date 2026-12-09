@@ -134,6 +134,33 @@ internal class SaksdataServiceTest {
     }
 
     @ParameterizedTest
+    @MethodSource("searchCutoffCases")
+    fun `search returns only klage from the cutoff for both completion statuses`(
+        fullfoert: Boolean,
+        cutoff: LocalDate,
+    ) {
+        val anke = saksdataWithOwner().apply { sakstype = Type.ANKE_FOER_2027 }
+        val klage = saksdataWithOwner().apply { sakstype = Type.KLAGE }
+        val results = listOf(anke, klage)
+        if (fullfoert) {
+            every {
+                saksdataRepository.findByUtfoerendeSaksbehandlerAndAvsluttetAvSaksbehandlerGreaterThanEqualOrderByModified(
+                    saksbehandlerIdent = saksbehandlerIdent,
+                    fromDate = today.minusDays(7).atStartOfDay(),
+                )
+            } returns results
+        } else {
+            every {
+                saksdataRepository.findByUtfoerendeSaksbehandlerAndAvsluttetAvSaksbehandlerIsNullOrderByCreated(saksbehandlerIdent)
+            } returns results
+        }
+
+        val hits = createSaksdataService(cutoff).search(saksbehandlerIdent = saksbehandlerIdent, fullfoert = fullfoert, daysSince = null)
+
+        assertThat(hits).containsExactlyElementsOf(if (cutoff > today) results else listOf(klage))
+    }
+
+    @ParameterizedTest
     @MethodSource("rejectedSakstypeCases")
     fun `rejects non klage sakstype on and after cutoff without mutation`(
         sakstype: Type,
@@ -403,6 +430,13 @@ internal class SaksdataServiceTest {
             listOf(
                 Type.ANKE_FOER_2027,
             )
+
+        @JvmStatic
+        fun searchCutoffCases(): Stream<Arguments> =
+            listOf(false, true)
+                .flatMap { fullfoert ->
+                    listOf(today.plusDays(1), today, today.minusDays(1)).map { cutoff -> Arguments.of(fullfoert, cutoff) }
+                }.stream()
 
         @JvmStatic
         fun rejectedSakstypeCases(): Stream<Arguments> =
