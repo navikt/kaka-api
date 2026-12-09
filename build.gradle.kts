@@ -8,22 +8,22 @@ val logstashVersion = "9.0"
 val klageAuthVersion = "0.4.0"
 val archunitVersion = "1.5.1"
 val testContainersVersion = "2.0.5"
-val mockkVersion = "1.14.11"
-val apachePoiVersion = "5.5.1"
-val springDocVersion = "3.1.1"
-val shedlockVersion = "7.10.1"
+val mockkVersion = "1.14.13"
+val apachePoiVersion = "6.0.0"
+val springDocVersion = "3.2.1"
+val shedlockVersion = "7.12.0"
 val klageKodeverkVersion = "4.0.3"
 val ehcacheVersion = "3.12.0"
-val otelVersion = "1.66.0"
+val otelVersion = "1.68.0"
 
 plugins {
-    val kotlinVersion = "2.4.20"
-    id("org.springframework.boot") version "4.1.2"
+    val kotlinVersion = "2.5.0"
+    id("org.springframework.boot") version "4.2.0"
     kotlin("jvm") version kotlinVersion
     kotlin("plugin.spring") version kotlinVersion
     kotlin("plugin.jpa") version kotlinVersion
     id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
-    id("dev.detekt") version "2.0.0-alpha.6"
+    id("dev.detekt") version "2.0.0-alpha.7"
 }
 
 apply(plugin = "io.spring.dependency-management")
