@@ -8,21 +8,21 @@ val logstashVersion = "9.0"
 val klageAuthVersion = "0.4.0"
 val archunitVersion = "1.5.1"
 val testContainersVersion = "2.0.5"
-val mockkVersion = "1.14.11"
-val apachePoiVersion = "5.5.1"
-val springDocVersion = "3.1.1"
-val shedlockVersion = "7.10.1"
+val mockkVersion = "1.14.13"
+val apachePoiVersion = "6.0.1"
+val springDocVersion = "3.3.0"
+val shedlockVersion = "7.12.0"
 val klageKodeverkVersion = "4.0.6"
 val ehcacheVersion = "3.12.0"
-val otelVersion = "1.66.0"
+val otelVersion = "1.69.1"
 
 plugins {
-    val kotlinVersion = "2.4.21"
+    val kotlinVersion = "2.5.0"
     id("org.springframework.boot") version "4.2.1"
     kotlin("jvm") version kotlinVersion
     kotlin("plugin.spring") version kotlinVersion
     kotlin("plugin.jpa") version kotlinVersion
-    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+    id("org.jlleitschuh.gradle.ktlint") version "15.0.1"
     id("dev.detekt") version "2.0.0-alpha.8"
 }
 
