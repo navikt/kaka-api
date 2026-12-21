@@ -31,8 +31,6 @@ spec:
         cascadingDelete: false
         databases:
           - name: kaka-api
-  kafka:
-    pool: {{kafka_pool}}
   startup:
     failureThreshold: 8
     initialDelay: 30
