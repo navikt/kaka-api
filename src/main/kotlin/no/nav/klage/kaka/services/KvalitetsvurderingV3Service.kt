@@ -55,13 +55,13 @@ class KvalitetsvurderingV3Service(
     }
 
     fun removeFieldsUnusedInAnke(kvalitetsvurderingId: UUID) {
-        val kvalitetsvurdering = kvalitetsvurderingV3Repository.getReferenceById(kvalitetsvurderingId)
+        val kvalitetsvurdering = getKvalitetsvurderingForUpdate(kvalitetsvurderingId)
         kvalitetsvurdering.resetFieldsUnusedInAnke()
         kvalitetsvurdering.modified = LocalDateTime.now()
     }
 
     fun cleanUpKvalitetsvurdering(kvalitetsvurderingId: UUID) {
-        val kvalitetsvurdering = kvalitetsvurderingV3Repository.getReferenceById(kvalitetsvurderingId)
+        val kvalitetsvurdering = getKvalitetsvurderingForUpdate(kvalitetsvurderingId)
         kvalitetsvurdering.cleanup()
         kvalitetsvurdering.modified = LocalDateTime.now()
     }
@@ -74,9 +74,12 @@ class KvalitetsvurderingV3Service(
         }
     }
 
+    private fun getKvalitetsvurderingForUpdate(kvalitetsvurderingId: UUID): KvalitetsvurderingV3 =
+        kvalitetsvurderingV3Repository.findByIdForUpdate(kvalitetsvurderingId)
+            ?: throw KvalitetsvurderingNotFoundException("Could not find kvalitetsvurdering with id $kvalitetsvurderingId")
+
     private fun getKvalitetsvurderingAndVerifyOwnershipAndNotFinalized(kvalitetsvurderingId: UUID): KvalitetsvurderingV3 =
-        kvalitetsvurderingV3Repository
-            .getReferenceById(kvalitetsvurderingId)
+        getKvalitetsvurderingForUpdate(kvalitetsvurderingId)
             .also {
                 val saksdata = saksdataRepository.findOneByKvalitetsvurderingReferenceId(it.id)
                 if (saksdata?.avsluttetAvSaksbehandler != null) {
