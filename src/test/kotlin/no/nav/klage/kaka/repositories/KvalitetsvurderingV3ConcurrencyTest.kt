@@ -37,6 +37,7 @@ class KvalitetsvurderingV3ConcurrencyTest : PostgresIntegrationTestBase() {
     @Test
     fun `concurrent replacement of hjemler list does not cause duplicate key`() {
         val (hjemmelA, hjemmelB) = Registreringshjemmel.entries.take(2)
+        val bothHjemler = setOf(hjemmelA, hjemmelB)
         val id =
             kvalitetsvurderingV3Repository
                 .save(
@@ -54,7 +55,7 @@ class KvalitetsvurderingV3ConcurrencyTest : PostgresIntegrationTestBase() {
             CompletableFuture.runAsync {
                 txTemplate.executeWithoutResult {
                     val kv = kvalitetsvurderingV3Repository.findByIdForUpdate(id)!!
-                    kv.saksbehandlingsreglerBegrunnelsespliktenBegrunnelsenNevnerIkkeAvgjoerendeHensynHjemlerList = setOf(hjemmelA, hjemmelB)
+                    kv.saksbehandlingsreglerBegrunnelsespliktenBegrunnelsenNevnerIkkeAvgjoerendeHensynHjemlerList = bothHjemler
                     kvalitetsvurderingV3Repository.flush()
                     firstHasFlushed.countDown()
                     secondIsWaiting.await(5, TimeUnit.SECONDS)
@@ -69,7 +70,7 @@ class KvalitetsvurderingV3ConcurrencyTest : PostgresIntegrationTestBase() {
                 txTemplate.executeWithoutResult {
                     secondIsWaiting.countDown()
                     val kv = kvalitetsvurderingV3Repository.findByIdForUpdate(id)!!
-                    kv.saksbehandlingsreglerBegrunnelsespliktenBegrunnelsenNevnerIkkeAvgjoerendeHensynHjemlerList = setOf(hjemmelA, hjemmelB)
+                    kv.saksbehandlingsreglerBegrunnelsespliktenBegrunnelsenNevnerIkkeAvgjoerendeHensynHjemlerList = bothHjemler
                 }
             }
 
