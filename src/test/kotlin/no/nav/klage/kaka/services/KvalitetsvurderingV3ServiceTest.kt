@@ -46,7 +46,7 @@ class KvalitetsvurderingV3ServiceTest {
         kvalitetsvurdering = KvalitetsvurderingV3(id = kvalitetsvurderingId)
 
         every { tokenUtil.getIdent() } returns saksbehandlerIdent
-        every { kvalitetsvurderingV3Repository.getReferenceById(kvalitetsvurderingId) } returns kvalitetsvurdering
+        every { kvalitetsvurderingV3Repository.findByIdForUpdate(kvalitetsvurderingId) } returns kvalitetsvurdering
         every { saksdataRepository.findOneByKvalitetsvurderingReferenceId(kvalitetsvurderingId) } returns
             Saksdata(
                 utfoerendeSaksbehandler = saksbehandlerIdent,
