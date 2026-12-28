@@ -5,14 +5,14 @@ import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 val ktlintVersion = "1.8.0"
 val logstashVersion = "9.0"
-val klageAuthVersion = "0.4.0"
+val klageAuthVersion = "1.0.5"
 val archunitVersion = "1.5.1"
 val testContainersVersion = "2.0.5"
 val mockkVersion = "1.14.13"
 val apachePoiVersion = "6.0.1"
-val springDocVersion = "3.3.0"
+val springDocVersion = "3.3.1"
 val shedlockVersion = "7.13.0"
-val klageKodeverkVersion = "4.0.6"
+val klageKodeverkVersion = "4.0.7"
 val ehcacheVersion = "3.12.0"
 val otelVersion = "1.69.1"
 
