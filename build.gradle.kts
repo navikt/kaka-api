@@ -12,7 +12,7 @@ val mockkVersion = "1.14.13"
 val apachePoiVersion = "6.0.1"
 val springDocVersion = "3.3.1"
 val shedlockVersion = "7.13.0"
-val klageKodeverkVersion = "4.0.7"
+val klageKodeverkVersion = "4.1.0"
 val ehcacheVersion = "3.12.0"
 val otelVersion = "1.69.1"
 
